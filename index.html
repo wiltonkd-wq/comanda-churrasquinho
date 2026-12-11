@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1b1b1b">
+<title>Comanda Digital — Churrasquinho do 10</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="flame">🔥</span>
+    <div>
+      <h1>Churrasquinho do 10</h1>
+      <small>Sabor e qualidade em cada espetinho!</small>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="btn-new-day" class="btn btn-ghost" title="Encerrar o dia e zerar a numeração">Novo dia</button>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="counters" id="counters"></div>
+    <button id="btn-add" class="btn btn-primary btn-lg">+ Novo pedido</button>
+  </div>
+
+  <div id="empty-state" class="empty-state">
+    <p>Nenhum pedido na fila.</p>
+    <p>Toque em <strong>+ Novo pedido</strong> para começar.</p>
+  </div>
+
+  <ul id="order-list" class="order-list"></ul>
+</main>
+
+<dialog id="order-dialog">
+  <form id="order-form" method="dialog">
+    <h2>Novo pedido</h2>
+
+    <label class="field">
+      <span>Nome do cliente</span>
+      <input type="text" id="f-name" required autocomplete="off" placeholder="Ex: João">
+    </label>
+
+    <fieldset class="field">
+      <legend>Sabor</legend>
+      <div class="chip-grid" id="f-sabores"></div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>Acompanhamentos</legend>
+      <div class="chip-grid" id="f-retirar"></div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>Pago?</legend>
+      <div class="segmented" id="f-pago">
+        <button type="button" class="seg-btn" data-value="nao">Não</button>
+        <button type="button" class="seg-btn active" data-value="sim">Sim</button>
+      </div>
+    </fieldset>
+
+    <div class="dialog-actions">
+      <button type="button" id="btn-cancel" class="btn btn-ghost">Cancelar</button>
+      <button type="submit" id="btn-save" class="btn btn-primary">Adicionar à fila</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="print-area"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

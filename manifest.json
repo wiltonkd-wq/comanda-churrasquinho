@@ -1,0 +1,14 @@
+{
+  "name": "Comanda Digital - Churrasquinho do 10",
+  "short_name": "Comanda",
+  "description": "Fila de pedidos digital para o Churrasquinho do 10",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#171311",
+  "theme_color": "#1b1b1b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
