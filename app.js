@@ -10,6 +10,10 @@
     pronto: "Pronto",
     entregue: "Entregue",
   };
+  const CONSUMO_LABEL = {
+    local: "No local",
+    levar: "Levar",
+  };
 
   const STORAGE_ORDERS = "comanda_orders_v1";
   const STORAGE_TICKET = "comanda_last_ticket_v1";
@@ -25,6 +29,7 @@
   const saveBtn = $("#btn-save");
   const saboresBox = $("#f-sabores");
   const retirarBox = $("#f-retirar");
+  const consumoBox = $("#f-consumo");
   const pagoBox = $("#f-pago");
   const nameInput = $("#f-name");
 
@@ -115,12 +120,17 @@
   buildChips(saboresBox, SABORES, { withQty: true });
   buildChips(retirarBox, RETIRAR, {});
 
-  pagoBox.querySelectorAll(".seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      pagoBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+  function wireSegmented(box) {
+    box.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        box.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
     });
-  });
+  }
+
+  wireSegmented(pagoBox);
+  wireSegmented(consumoBox);
 
   function resetForm() {
     form.reset();
@@ -131,6 +141,8 @@
     retirarBox.querySelectorAll(".chip").forEach((chip) => chip.classList.remove("checked"));
     pagoBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
     pagoBox.querySelector('[data-value="nao"]').classList.add("active");
+    consumoBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+    consumoBox.querySelector('[data-value="levar"]').classList.add("active");
   }
 
   function openNewOrderDialog() {
@@ -168,6 +180,9 @@
     pagoBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
     pagoBox.querySelector(`[data-value="${order.pago ? "sim" : "nao"}"]`).classList.add("active");
 
+    consumoBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+    consumoBox.querySelector(`[data-value="${order.consumo}"]`).classList.add("active");
+
     dialogTitle.textContent = `Editar pedido #${order.ticketNumber}`;
     saveBtn.textContent = "Salvar alterações";
     dialog.showModal();
@@ -194,6 +209,7 @@
     retirarBox.querySelectorAll(".chip.checked").forEach((chip) => retirar.push(chip.dataset.value));
 
     const pago = pagoBox.querySelector(".seg-btn.active").dataset.value === "sim";
+    const consumo = consumoBox.querySelector(".seg-btn.active").dataset.value;
 
     if (editingOrderId) {
       const order = orders.find((o) => o.id === editingOrderId);
@@ -202,6 +218,7 @@
         order.sabores = sabores;
         order.retirar = retirar;
         order.pago = pago;
+        order.consumo = consumo;
       }
     } else {
       orders.push({
@@ -211,6 +228,7 @@
         sabores,
         retirar,
         pago,
+        consumo,
         status: "aguardando",
         createdAt: Date.now(),
       });
@@ -288,6 +306,7 @@
       <div class="order-details">
         <div><b>Sabor:</b> ${escapeHtml(formatSabores(order.sabores))}</div>
         <div><b>Acompanhamentos:</b> ${escapeHtml(formatRetirar(order.retirar))}</div>
+        <div><b>Consumo:</b> ${escapeHtml(CONSUMO_LABEL[order.consumo] || "—")}</div>
       </div>
       <div class="order-card-actions">
         <button class="status-btn" data-status="${order.status}" data-role="status">
@@ -364,6 +383,7 @@
         <ul>${sabItems}</ul>
         <div class="row"><b>Acompanhamentos:</b></div>
         <ul>${retItems}</ul>
+        <div class="row"><b>Consumo:</b> <span>${escapeHtml(CONSUMO_LABEL[order.consumo] || "—")}</span></div>
         <hr>
         <span class="pago-box">PAGO: ${order.pago ? "SIM" : "NÃO"}</span>
       </div>
