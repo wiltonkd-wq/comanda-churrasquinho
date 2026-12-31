@@ -40,8 +40,9 @@ button { font-family: inherit; }
 
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand .flame { font-size: 28px; }
-.brand h1 { font-size: 18px; margin: 0; letter-spacing: 0.3px; }
+.brand h1 { font-size: 15px; margin: 0; letter-spacing: 0.2px; line-height: 1.2; }
 .brand small { color: var(--text-dim); font-size: 11px; }
+.header-actions .btn { white-space: nowrap; }
 
 main { padding: 14px 12px 90px; max-width: 720px; margin: 0 auto; }
 
@@ -217,6 +218,7 @@ dialog::backdrop { background: rgba(0,0,0,0.6); }
 
 .segmented { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .seg-btn { flex: 1; padding: 10px; background: var(--surface-2); color: var(--text-dim); border: none; font-weight: 700; cursor: pointer; }
+.seg-btn.active { background: rgba(255,90,31,0.25); color: var(--text); }
 .seg-btn.active[data-value="sim"] { background: rgba(63,184,100,0.25); color: var(--green); }
 .seg-btn.active[data-value="nao"] { background: rgba(225,75,75,0.25); color: var(--red); }
 
