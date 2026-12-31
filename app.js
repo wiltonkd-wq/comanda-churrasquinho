@@ -20,7 +20,9 @@
   const emptyState = $("#empty-state");
   const counters = $("#counters");
   const dialog = $("#order-dialog");
+  const dialogTitle = $("#dialog-title");
   const form = $("#order-form");
+  const saveBtn = $("#btn-save");
   const saboresBox = $("#f-sabores");
   const retirarBox = $("#f-retirar");
   const pagoBox = $("#f-pago");
@@ -28,6 +30,7 @@
 
   let orders = loadOrders();
   let lastTicket = loadTicketCounter();
+  let editingOrderId = null;
 
   function loadOrders() {
     try {
@@ -87,14 +90,22 @@
             const valEl = stepper.querySelector(".qty-val");
             let val = parseInt(valEl.textContent, 10);
             const dir = parseInt(btn.dataset.dir, 10);
-            val = Math.min(20, Math.max(1, val + dir));
+            val = Math.min(20, Math.max(0, val + dir));
             valEl.textContent = String(val);
+            if (val === 0) {
+              input.checked = false;
+              chip.classList.remove("checked");
+            }
           });
         });
       }
 
       input.addEventListener("change", () => {
         chip.classList.toggle("checked", input.checked);
+        if (withQty) {
+          const valEl = chip.querySelector(".qty-val");
+          if (input.checked && valEl.textContent === "0") valEl.textContent = "1";
+        }
       });
 
       container.appendChild(chip);
@@ -122,11 +133,48 @@
     pagoBox.querySelector('[data-value="nao"]').classList.add("active");
   }
 
-  $("#btn-add").addEventListener("click", () => {
+  function openNewOrderDialog() {
+    editingOrderId = null;
     resetForm();
+    dialogTitle.textContent = "Novo pedido";
+    saveBtn.textContent = "Adicionar à fila";
     dialog.showModal();
     nameInput.focus();
-  });
+  }
+
+  function openEditOrderDialog(id) {
+    const order = orders.find((o) => o.id === id);
+    if (!order) return;
+
+    editingOrderId = id;
+    resetForm();
+    nameInput.value = order.name;
+
+    order.sabores.forEach((s) => {
+      const chip = saboresBox.querySelector(`.chip[data-value="${CSS.escape(s.name)}"]`);
+      if (!chip) return;
+      chip.querySelector("input").checked = true;
+      chip.classList.add("checked");
+      chip.querySelector(".qty-val").textContent = String(s.qty);
+    });
+
+    order.retirar.forEach((r) => {
+      const chip = retirarBox.querySelector(`.chip[data-value="${CSS.escape(r)}"]`);
+      if (!chip) return;
+      chip.querySelector("input").checked = true;
+      chip.classList.add("checked");
+    });
+
+    pagoBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+    pagoBox.querySelector(`[data-value="${order.pago ? "sim" : "nao"}"]`).classList.add("active");
+
+    dialogTitle.textContent = `Editar pedido #${order.ticketNumber}`;
+    saveBtn.textContent = "Salvar alterações";
+    dialog.showModal();
+    nameInput.focus();
+  }
+
+  $("#btn-add").addEventListener("click", openNewOrderDialog);
 
   $("#btn-cancel").addEventListener("click", () => dialog.close());
 
@@ -147,18 +195,28 @@
 
     const pago = pagoBox.querySelector(".seg-btn.active").dataset.value === "sim";
 
-    const order = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      ticketNumber: nextTicketNumber(),
-      name,
-      sabores,
-      retirar,
-      pago,
-      status: "aguardando",
-      createdAt: Date.now(),
-    };
+    if (editingOrderId) {
+      const order = orders.find((o) => o.id === editingOrderId);
+      if (order) {
+        order.name = name;
+        order.sabores = sabores;
+        order.retirar = retirar;
+        order.pago = pago;
+      }
+    } else {
+      orders.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        ticketNumber: nextTicketNumber(),
+        name,
+        sabores,
+        retirar,
+        pago,
+        status: "aguardando",
+        createdAt: Date.now(),
+      });
+    }
 
-    orders.push(order);
+    editingOrderId = null;
     saveOrders();
     render();
     dialog.close();
@@ -235,6 +293,7 @@
         <button class="status-btn" data-status="${order.status}" data-role="status">
           ${STATUS_LABEL[order.status]} ▸
         </button>
+        <button class="btn-icon" data-role="edit" title="Editar pedido">✏️</button>
         <button class="btn-icon" data-role="print" title="Imprimir comanda">🖨️</button>
         <button class="btn-icon" data-role="delete" title="Remover pedido">🗑️</button>
       </div>
@@ -242,6 +301,7 @@
 
     li.querySelector('[data-role="status"]').addEventListener("click", () => cycleStatus(order.id));
     li.querySelector('[data-role="pago"]').addEventListener("click", () => togglePago(order.id));
+    li.querySelector('[data-role="edit"]').addEventListener("click", () => openEditOrderDialog(order.id));
     li.querySelector('[data-role="print"]').addEventListener("click", () => printOrder(order.id));
     li.querySelector('[data-role="delete"]').addEventListener("click", () => deleteOrder(order.id));
 
@@ -296,7 +356,7 @@
     $("#print-area").innerHTML = `
       <div class="ticket">
         <span class="tnum">Nº ${order.ticketNumber}</span>
-        <h2>🔥 Churrasquinho do 10</h2>
+        <h2>🔥 Delícias da Kaka - Churrasquinho do 10</h2>
         <div class="sub">Sabor e qualidade em cada espetinho!</div>
         <hr>
         <div class="row"><b>Cliente:</b> <span>${escapeHtml(order.name)}</span></div>
